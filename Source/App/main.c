@@ -143,94 +143,94 @@
 // }
 
 //====================================TESTCASE3==============================
-#include <stddef.h>
-#include "kernel.h"
-#include "task.h"
-#include "port.h"
-#include "bsp.h"
+// #include <stddef.h>
+// #include "kernel.h"
+// #include "task.h"
+// #include "port.h"
+// #include "bsp.h"
 
-#define STACK_SIZE 128
+// #define STACK_SIZE 128
 
-/* Cấp phát bộ nhớ Stack tĩnh và cấu trúc TCB cho Task Chữ Viết (Ưu tiên THẤP) */
-uint32_t pulTaskChuStack[STACK_SIZE];
-TCB_t xTaskChuTCB;
+// /* Cấp phát bộ nhớ Stack tĩnh và cấu trúc TCB cho Task Chữ Viết (Ưu tiên THẤP) */
+// uint32_t pulTaskChuStack[STACK_SIZE];
+// TCB_t xTaskChuTCB;
 
-/* Cấp phát bộ nhớ Stack tĩnh và cấu trúc TCB cho Task Số (Ưu tiên CAO) */
-uint32_t pulTaskSoStack[STACK_SIZE];
-TCB_t xTaskSoTCB;
+// /* Cấp phát bộ nhớ Stack tĩnh và cấu trúc TCB cho Task Số (Ưu tiên CAO) */
+// uint32_t pulTaskSoStack[STACK_SIZE];
+// TCB_t xTaskSoTCB;
 
-/* ========================================================================== */
-/* ĐỊNH NGHĨA HÀM THỰC THI CỦA CÁC TASK                                       */
-/* ========================================================================== */
+// /* ========================================================================== */
+// /* ĐỊNH NGHĨA HÀM THỰC THI CỦA CÁC TASK                                       */
+// /* ========================================================================== */
 
-/**
- * @brief Task Chữ Viết - ĐỘ ƯU TIÊN THẤP (Mức 1)
- * Nhiệm vụ: Liên tục in một dãy chữ cái từ A đến Z.
- * Để kiểm tra khả năng bị chiếm quyền, task này sẽ cố tình in RẤT CHẬM.
- */
-void vTaskChuViet(void *pvParameters) {
-    (void)pvParameters;
+// /**
+//  * @brief Task Chữ Viết - ĐỘ ƯU TIÊN THẤP (Mức 1)
+//  * Nhiệm vụ: Liên tục in một dãy chữ cái từ A đến Z.
+//  * Để kiểm tra khả năng bị chiếm quyền, task này sẽ cố tình in RẤT CHẬM.
+//  */
+// void vTaskChuViet(void *pvParameters) {
+//     (void)pvParameters;
     
-    for (;;) {
-        /* Bắt đầu một chu kỳ in chuỗi chữ */
-        BSP_UART1_SendString("");
+//     for (;;) {
+//         /* Bắt đầu một chu kỳ in chuỗi chữ */
+//         BSP_UART1_SendString("");
         
-        for (char c = 'A'; c <= 'Z'; c++) {
-            /* Gửi từng ký tự ra UART1 bằng hàm bare-metal */
-            BSP_UART1_SendChar(c);
+//         for (char c = 'A'; c <= 'Z'; c++) {
+//             /* Gửi từng ký tự ra UART1 bằng hàm bare-metal */
+//             BSP_UART1_SendChar(c);
             
-            for (volatile uint32_t i = 0; i < 250000; i++); 
-        }
+//             for (volatile uint32_t i = 0; i < 250000; i++); 
+//         }
         
-        BSP_UART1_SendString(" \r\n"); 
+//         BSP_UART1_SendString(" \r\n"); 
         
-        for (volatile uint32_t i = 0; i < 500000; i++);
-    }
-}
+//         for (volatile uint32_t i = 0; i < 500000; i++);
+//     }
+// }
 
-/**
- * @brief Task Số - ĐỘ ƯU TIÊN CAO (Mức 2)
- * Nhiệm vụ: Cứ ngủ 50ms lại thức dậy một lần, nhảy vào "cướp" CPU và chèn số vào.
- */
-void vTaskSo(void *pvParameters) {
-    (void)pvParameters;
+// /**
+//  * @brief Task Số - ĐỘ ƯU TIÊN CAO (Mức 2)
+//  * Nhiệm vụ: Cứ ngủ 50ms lại thức dậy một lần, nhảy vào "cướp" CPU và chèn số vào.
+//  */
+// void vTaskSo(void *pvParameters) {
+//     (void)pvParameters;
     
-    for (;;) {
-        vTaskDelay(500); 
+//     for (;;) {
+//         vTaskDelay(500); 
         
-        BSP_UART1_SendString("\r\n 12345 \r\n");
+//         BSP_UART1_SendString("\r\n 12345 \r\n");
         
-        /* Chớp tắt LED 2 (PC14) để quan sát nhịp nhảy bằng mắt thường */
-        BSP_LED_Toggle(BSP_LED_2);
-    }
-}
+//         /* Chớp tắt LED 2 (PC14) để quan sát nhịp nhảy bằng mắt thường */
+//         BSP_LED_Toggle(BSP_LED_2);
+//     }
+// }
 
-/* ========================================================================== */
-/* HÀM MAIN KHỞI CHẠY HỆ THỐNG                                                */
-/* ========================================================================== */
-int main(void) {
-    /* 1. Khởi tạo phần cứng thông qua các API của lớp BSP */
-    BSP_LED_Init();
-    BSP_UART1_Init(9600); 
+// /* ========================================================================== */
+// /* HÀM MAIN KHỞI CHẠY HỆ THỐNG                                                */
+// /* ========================================================================== */
+// int main(void) {
+//     /* 1. Khởi tạo phần cứng thông qua các API của lớp BSP */
+//     BSP_LED_Init();
+//     BSP_UART1_Init(9600); 
     
 
-    /* 2. Đăng ký Task Chữ Viết với độ ưu tiên THẤP (Mức 1) */
-    xTaskCreate(vTaskChuViet, 
-                1, 
-                pulTaskChuStack, 
-                STACK_SIZE, 
-                &xTaskChuTCB);
+//     /* 2. Đăng ký Task Chữ Viết với độ ưu tiên THẤP (Mức 1) */
+//     xTaskCreate(vTaskChuViet, 
+//                 1, 
+//                 pulTaskChuStack, 
+//                 STACK_SIZE, 
+//                 &xTaskChuTCB);
 
-    /* 3. Đăng ký Task Số với độ ưu tiên CAO HƠN (Mức 2) */
-    xTaskCreate(vTaskSo, 
-                2, 
-                pulTaskSoStack, 
-                STACK_SIZE, 
-                &xTaskSoTCB);
+//     /* 3. Đăng ký Task Số với độ ưu tiên CAO HƠN (Mức 2) */
+//     xTaskCreate(vTaskSo, 
+//                 2, 
+//                 pulTaskSoStack, 
+//                 STACK_SIZE, 
+//                 &xTaskSoTCB);
 
-    vTaskStartScheduler();
+//     vTaskStartScheduler();
 
-    /* Nếu bộ lập lịch đúng, CPU sẽ không bao giờ rơi xuống đây */
-    for (;;);
-    return 0;
-}
+//     /* Nếu bộ lập lịch đúng, CPU sẽ không bao giờ rơi xuống đây */
+//     for (;;);
+//     return 0;
+// }
